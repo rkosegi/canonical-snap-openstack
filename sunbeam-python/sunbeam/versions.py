@@ -38,6 +38,8 @@ K8S_CHANNEL = "1.32/stable"
 K8S_MIN_SUPPORTED_TRACK = "1.32"
 MULTUS_CHANNEL = "latest/stable"
 LXD_CHANNEL = "5.21/stable"
+CHRONY_CLIENT_CHANNEL = "latest/stable"
+CHRONY_CLIENT_CHARM = "chrony-client"
 CINDER_VOLUME_CHARM = "cinder-volume"
 
 CLUSTER_API_VERSIONS = {
@@ -83,6 +85,7 @@ MACHINE_CHARMS = {
     CINDER_VOLUME_CHARM: OPENSTACK_CHANNEL,
     "cinder-volume-ceph": OPENSTACK_CHANNEL,
     "epa-orchestrator": OPENSTACK_CHANNEL,
+    CHRONY_CLIENT_CHARM: CHRONY_CLIENT_CHANNEL,
 }
 
 
@@ -291,6 +294,11 @@ DEPLOY_SUNBEAM_MACHINE_TFVAR_MAP: VarMap = {
             "channel": "charm_epa_orchestrator_channel",
             "revision": "charm_epa_orchestrator_revision",
             "config": "charm_epa_orchestrator_config",
+        },
+        CHRONY_CLIENT_CHARM: {
+            "channel": "charm_chrony_client_channel",
+            "revision": "charm_chrony_client_revision",
+            "config": "charm_chrony_client_config",
         },
     }
 }

@@ -59,3 +59,21 @@ variable "epa_orchestrator_endpoint_bindings" {
   type        = set(map(string))
   default     = null
 }
+
+variable "charm_chrony_client_channel" {
+  description = "Operator channel for chrony-client deployment"
+  type        = string
+  default     = "latest/stable"
+}
+
+variable "charm_chrony_client_revision" {
+  description = "Operator revision for chrony-client deployment"
+  type        = number
+  default     = null
+}
+
+variable "charm_chrony_client_config" {
+  description = "Operator config for chrony-client deployment"
+  type        = map(string)
+  default     = {}
+}

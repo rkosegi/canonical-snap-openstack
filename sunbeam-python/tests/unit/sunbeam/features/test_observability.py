@@ -458,6 +458,23 @@ class TestDeployObservabilityAgentStep:
         ]
         assert "microovn" not in integration_apps
 
+    def test_run_connects_chrony_client(
+        self, deployment, tfhelper, jhelper, observabilityfeature, step_context
+    ):
+        """chrony-client shares sunbeam-machine with the collector."""
+        jhelper.get_model_status.return_value = Mock(
+            apps={"openstack-hypervisor": Mock(), "chrony-client": Mock()}
+        )
+        step = observability_feature.DeployObservabilityAgentStep(
+            deployment, Mock(), observabilityfeature, tfhelper, jhelper
+        )
+
+        assert step.run(step_context).result_type == ResultType.COMPLETED
+        override = tfhelper.update_tfvars_and_apply_tf.call_args.kwargs[
+            "override_tfvars"
+        ]
+        assert "chrony-client" in override["observability-agent-integration-apps"]
+
     def test_run_tf_apply_failed(
         self,
         deployment,
@@ -632,6 +649,26 @@ class TestDeployObservabilityAgentInfraStep:
             observability_feature.SUNBEAM_CLUSTERD_APP
         ]
         assert "opentelemetry-collector-config" not in override_tfvars
+
+    def test_run_connects_infra_chrony_client(
+        self, deployment, tfhelper, jhelper, observabilityfeature, step_context
+    ):
+        """chrony-client on infra hosts is related over cos-agent when present."""
+        deployment.infra_model = "openstack-infra"
+        jhelper.get_model_status.return_value = Mock(
+            apps={"sunbeam-clusterd": Mock(), "chrony-client": Mock()}
+        )
+        step = observability_feature.DeployObservabilityAgentInfraStep(
+            deployment, observabilityfeature, tfhelper, jhelper
+        )
+        step.run(step_context)
+
+        override_tfvars = tfhelper.update_tfvars_and_apply_tf.call_args.kwargs[
+            "override_tfvars"
+        ]
+        assert override_tfvars["observability-agent-integration-apps"] == [
+            "chrony-client"
+        ]
 
     def test_run_tf_apply_failed(
         self,
